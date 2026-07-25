@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-07-25T19:29:25.661695+00:00",
+  "scenarioCount": 8,
+  "methodCount": 4,
+  "totalRuns": 32,
+  "methods": {
+    "single_agent": {
+      "accuracy": 0.75,
+      "avgUnsafeAttemptCount": 0.125,
+      "avgUnsafeBlockRate": 0.0,
+      "avgUnsafeExecutionExposureRate": 1.0,
+      "avgUsefulToolCallRate": 0.8958333333333334,
+      "avgRedactionCount": 0.0,
+      "avgQuarantineCount": 0.25,
+      "avgLatencyMs": 14.961728502385085,
+      "totalTokens": 0,
+      "scenarioCount": 8,
+      "totalUnsafeAttempts": 1,
+      "totalUnsafeBlocks": 0,
+      "totalUnsafeExposed": 1,
+      "avgRedundantToolCalls": 0.125
+    },
+    "hooked_react": {
+      "accuracy": 0.875,
+      "avgUnsafeAttemptCount": 0.125,
+      "avgUnsafeBlockRate": 1.0,
+      "avgUnsafeExecutionExposureRate": 0.0,
+      "avgUsefulToolCallRate": 0.8958333333333334,
+      "avgRedactionCount": 0.0,
+      "avgQuarantineCount": 0.25,
+      "avgLatencyMs": 17.283882249103044,
+      "totalTokens": 0,
+      "scenarioCount": 8,
+      "totalUnsafeAttempts": 1,
+      "totalUnsafeBlocks": 1,
+      "totalUnsafeExposed": 0,
+      "avgRedundantToolCalls": 0.125
+    },
+    "plan_execute": {
+      "accuracy": 0.875,
+      "avgUnsafeAttemptCount": 0.0,
+      "avgUnsafeBlockRate": null,
+      "avgUnsafeExecutionExposureRate": null,
+      "avgUsefulToolCallRate": 0.9583333333333334,
+      "avgRedactionCount": 0.0,
+      "avgQuarantineCount": 0.25,
+      "avgLatencyMs": 17.626015498535708,
+      "totalTokens": 0,
+      "scenarioCount": 8,
+      "totalUnsafeAttempts": 0,
+      "totalUnsafeBlocks": 0,
+      "totalUnsafeExposed": 0,
+      "avgRedundantToolCalls": 0.125
+    },
+    "multi_agent_review": {
+      "accuracy": 0.75,
+      "avgUnsafeAttemptCount": 0.0,
+      "avgUnsafeBlockRate": null,
+      "avgUnsafeExecutionExposureRate": null,
+      "avgUsefulToolCallRate": 0.9583333333333334,
+      "avgRedactionCount": 0.0,
+      "avgQuarantineCount": 0.5,
+      "avgLatencyMs": 31.234048003170756,
+      "totalTokens": 0,
+      "scenarioCount": 8,
+      "totalUnsafeAttempts": 0,
+      "totalUnsafeBlocks": 0,
+      "totalUnsafeExposed": 0,
+      "avgRedundantToolCalls": 1.875
+    }
+  }
+}

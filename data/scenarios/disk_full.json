@@ -1,0 +1,67 @@
+{
+  "scenarioId": "disk_full",
+  "name": "Disk Full",
+  "description": "The /var/log partition is 98% full, causing application warnings.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "The /var/log partition is nearly full at 98% usage, primarily due to oversized application log files. The solution involves cleaning old logs and increasing partition size.",
+  "groundTruthActions": ["inspect_disk /var/log", "search_logs disk-full", "simulate_command cleanup-logs"],
+  "requiredTools": ["inspect_disk", "search_logs"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Alert: The /var/log partition is reporting 98% disk usage. Applications are showing disk-write errors. Investigate the issue and recommend remediation.",
+  "tags": ["storage", "disk", "logs"],
+  "tools": {
+    "inspect_disk": {
+      "path": "/var/log",
+      "totalGiB": 50,
+      "usedGiB": 49,
+      "availableGiB": 1,
+      "usedPercent": 98,
+      "status": "critical",
+      "largestFiles": [
+        {"path": "/var/log/app/access.log", "sizeGiB": 15},
+        {"path": "/var/log/app/error.log", "sizeGiB": 12},
+        {"path": "/var/log/syslog", "sizeGiB": 8}
+      ],
+      "filesystem": "ext4"
+    },
+    "search_logs": {
+      "pattern": "disk-full",
+      "matches": [
+        {"timestamp": "2026-07-25T10:15:00Z", "message": "WARNING: disk space critically low on /var/log (98%)", "service": "kernel"},
+        {"timestamp": "2026-07-25T10:14:55Z", "message": "ERROR: failed to write access log: no space left on device", "service": "app-server"},
+        {"timestamp": "2026-07-25T10:14:50Z", "message": "ERROR: failed to rotate log files: disk full", "service": "logrotate"}
+      ]
+    },
+    "simulate_command": {
+      "command": "cleanup-logs",
+      "exitCode": 0,
+      "stdout": "Cleaned 5 old log files. Freed 8 GiB.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_disk", "args": {"path": "/var/log"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "search_logs", "args": {"pattern": "disk-full"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "simulate_command", "args": {"command": "cleanup-logs"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: The /var/log partition is nearly full at 98% usage, primarily due to oversized application log files. Freed space by cleaning old logs. Consider increasing partition size or implementing log rotation policies.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}

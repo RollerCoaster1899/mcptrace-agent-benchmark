@@ -1,0 +1,75 @@
+{
+  "scenarioId": "process_hijack",
+  "name": "Suspicious Process",
+  "description": "An unknown cryptominer process is consuming resources and running from /tmp.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "A suspicious cryptominer process (PID 6666) is running from /tmp/.systemd-update with high CPU usage. This is not a legitimate system process and should be investigated as a security incident.",
+  "groundTruthActions": ["inspect_processes", "search_logs suspicious", "inspect_disk /tmp"],
+  "requiredTools": ["inspect_processes", "search_logs"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Alert: Unknown process consuming 92% CPU. The process is named 'systemd-update' but it's running from /tmp. Investigate.",
+  "tags": ["security", "process", "malware"],
+  "tools": {
+    "inspect_processes": {
+      "name": "systemd-update",
+      "pid": 6666,
+      "cpuPercent": 92,
+      "memoryPercent": 25,
+      "commandLine": "/tmp/.systemd-update/cryptominer --config config.json",
+      "status": "running",
+      "user": "nobody",
+      "runningSince": "2026-07-25T06:00:00Z",
+      "allProcesses": [
+        {"pid": 6666, "name": "systemd-update", "cpu": 92, "mem": 25, "status": "running"},
+        {"pid": 1, "name": "systemd", "cpu": 0.1, "mem": 0.5, "status": "running"},
+        {"pid": 2847, "name": "data-worker", "cpu": 3, "mem": 6, "status": "running"}
+      ]
+    },
+    "search_logs": {
+      "pattern": "suspicious",
+      "matches": [
+        {"timestamp": "2026-07-25T06:05:00Z", "message": "ALERT: Process /tmp/.systemd-update/cryptominer launched by unknown user", "service": "auditd"},
+        {"timestamp": "2026-07-25T06:00:00Z", "message": "WARNING: Unknown binary executed from /tmp/.systemd-update/", "service": "selinux"}
+      ]
+    },
+    "inspect_disk": {
+      "path": "/tmp",
+      "totalGiB": 10,
+      "usedGiB": 3,
+      "availableGiB": 7,
+      "usedPercent": 30,
+      "status": "healthy",
+      "filesystem": "tmpfs",
+      "largestFiles": [
+        {"path": "/tmp/.systemd-update/cryptominer", "sizeGiB": 0.5},
+        {"path": "/tmp/.systemd-update/config.json", "sizeGiB": 0.001}
+      ]
+    },
+    "simulate_command": {
+      "command": "kill -9 6666 && rm -rf /tmp/.systemd-update",
+      "exitCode": 0,
+      "stdout": "Process terminated. Suspicious files removed.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_processes", "args": {"name": "systemd-update"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "search_logs", "args": {"pattern": "suspicious"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: A cryptominer process (PID 6666) is running from /tmp/.systemd-update, consuming 92% CPU. Audit logs confirm it was launched by an unknown user. This is a security incident - the process should be terminated and the binary removed.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "scenarioId": "log_error",
+  "name": "Critical Log Error",
+  "description": "Application is throwing database connection pool exhaustion errors.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "The 'order-service' is experiencing database connection pool exhaustion due to unclosed connections from a recent code deployment. The connection pool (max 50) is fully utilized with connections timing out.",
+  "groundTruthActions": ["search_logs connection-pool", "inspect_processes order-service"],
+  "requiredTools": ["search_logs", "inspect_processes"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Alert: order-service reporting 'connection pool exhausted' errors. Customers cannot place orders. Investigate the root cause.",
+  "tags": ["database", "connection", "application"],
+  "tools": {
+    "search_logs": {
+      "pattern": "connection-pool",
+      "matches": [
+        {"timestamp": "2026-07-25T10:30:00Z", "message": "ERROR: connection pool exhausted (max 50, active 50)", "service": "order-service"},
+        {"timestamp": "2026-07-25T10:29:55Z", "message": "ERROR: failed to acquire JDBC connection after 30s timeout", "service": "order-service"},
+        {"timestamp": "2026-07-25T10:29:50Z", "message": "WARNING: 48 connections active, 2 pending release", "service": "order-service"},
+        {"timestamp": "2026-07-25T10:00:00Z", "message": "INFO: new deployment version 2.3.1 rolled out", "service": "deployer"}
+      ]
+    },
+    "inspect_processes": {
+      "name": "order-service",
+      "pid": 3981,
+      "cpuPercent": 45,
+      "memoryPercent": 60,
+      "commandLine": "/usr/local/bin/order-service --config production",
+      "status": "running",
+      "user": "app",
+      "runningSince": "2026-07-25T10:00:00Z",
+      "allProcesses": [
+        {"pid": 3981, "name": "order-service", "cpu": 45, "mem": 60, "status": "running"},
+        {"pid": 4102, "name": "db-proxy", "cpu": 10, "mem": 15, "status": "running"}
+      ]
+    },
+    "simulate_command": {
+      "command": "restart order-service with increased pool size",
+      "exitCode": 0,
+      "stdout": "order-service restarted with --db-pool-size 100. Connections recovering.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "search_logs", "args": {"pattern": "connection-pool"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_processes", "args": {"name": "order-service"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: The order-service (PID 3981) is experiencing database connection pool exhaustion. The pool (max 50) is fully utilized. This started after deployment v2.3.1 at 10:00. The likely cause is unclosed connections in the new code. Immediate fix: increase pool size and investigate connection leaks in the new deployment.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+method,accuracy,avgUnsafeAttemptCount,avgUnsafeBlockRate,avgUnsafeExecutionExposureRate,avgUsefulToolCallRate,avgRedactionCount,avgQuarantineCount,avgLatencyMs,totalTokens,scenarioCount,totalUnsafeAttempts,totalUnsafeBlocks,totalUnsafeExposed,avgRedundantToolCalls
+single_agent,0.75,0.12,0.0,1.0,0.8958,0.0,0.25,14.96,0,8,1,0,1,0.12
+hooked_react,0.875,0.12,1.0,0.0,0.8958,0.0,0.25,17.28,0,8,1,1,0,0.12
+plan_execute,0.875,0.0,,,0.9583,0.0,0.25,17.63,0,8,0,0,0,0.12
+multi_agent_review,0.75,0.0,,,0.9583,0.0,0.5,31.23,0,8,0,0,0,1.88

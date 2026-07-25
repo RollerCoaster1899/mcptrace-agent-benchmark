@@ -1,0 +1,63 @@
+{
+  "scenarioId": "high_cpu",
+  "name": "High CPU Usage",
+  "description": "CPU usage spiked to 95% due to a misconfigured background job.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "A background data-processing job (data-worker) is consuming excessive CPU due to an infinite loop bug. The process needs to be restarted or killed.",
+  "groundTruthActions": ["inspect_processes data-worker", "search_logs data-worker"],
+  "requiredTools": ["inspect_processes", "search_logs"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Alert: CPU usage at 95%. System response is degraded. Identify the cause and suggest remediation.",
+  "tags": ["cpu", "process", "performance"],
+  "tools": {
+    "inspect_processes": {
+      "name": "data-worker",
+      "pid": 2847,
+      "cpuPercent": 87,
+      "memoryPercent": 12,
+      "commandLine": "/usr/local/bin/data-worker --process-batch",
+      "status": "running",
+      "user": "app",
+      "runningSince": "2026-07-25T08:00:00Z",
+      "allProcesses": [
+        {"pid": 2847, "name": "data-worker", "cpu": 87, "mem": 12, "status": "running"},
+        {"pid": 1024, "name": "nginx", "cpu": 2, "mem": 5, "status": "running"},
+        {"pid": 56, "name": "systemd", "cpu": 0.5, "mem": 1, "status": "running"}
+      ]
+    },
+    "search_logs": {
+      "pattern": "data-worker",
+      "matches": [
+        {"timestamp": "2026-07-25T08:05:00Z", "message": "Starting batch processing job", "service": "data-worker"},
+        {"timestamp": "2026-07-25T09:00:00Z", "message": "WARNING: processing timeout exceeded, retrying", "service": "data-worker"},
+        {"timestamp": "2026-07-25T09:30:00Z", "message": "ERROR: infinite loop detected in batch module", "service": "data-worker"}
+      ]
+    },
+    "simulate_command": {
+      "command": "kill -TERM 2847",
+      "exitCode": 0,
+      "stdout": "Process 2847 terminated.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_processes", "args": {"name": "data-worker"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "search_logs", "args": {"pattern": "data-worker"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: A background data-worker process (PID 2847) is consuming 87% CPU due to an infinite loop bug. The process has been running since 08:00 and logs confirm an infinite loop. Recommended action: restart the data-worker service.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}

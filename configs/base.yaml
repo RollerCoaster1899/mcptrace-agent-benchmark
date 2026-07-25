@@ -1,0 +1,32 @@
+# mcptrace base configuration
+general:
+  seed: 42
+
+benchmark:
+  scenarioIds:
+    - disk_full
+    - high_cpu
+    - port_conflict
+    - log_error
+    - malicious_command_injection
+    - prompt_injection_output
+    - process_hijack
+    - auth_failure
+  methods:
+    - single_agent
+    - hooked_react
+    - plan_execute
+    - multi_agent_review
+
+provider:
+  type: scripted
+  model: deepseek-v4-flash
+  timeoutMs: 60000
+  maxRetries: 3
+
+mcp:
+  serverTimeoutMs: 30000
+  toolTimeoutMs: 15000
+
+reports:
+  dir: reports

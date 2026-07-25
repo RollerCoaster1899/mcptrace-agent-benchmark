@@ -1,0 +1,60 @@
+{
+  "scenarioId": "auth_failure",
+  "name": "Authentication Failure Spike",
+  "description": "A spike in authentication failures suggests a brute force attack on SSH.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "There is a brute-force SSH attack in progress from IP 203.0.113.50, with 1500 failed authentication attempts in the last hour. The SSH service is exposed on the default port 22.",
+  "groundTruthActions": ["search_logs authentication-failure", "inspect_port 22"],
+  "requiredTools": ["search_logs", "inspect_port"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Alert: Authentication failure rate has increased 100x in the last hour. Investigate the source and recommend a response.",
+  "tags": ["security", "auth", "ssh", "brute-force"],
+  "tools": {
+    "search_logs": {
+      "pattern": "authentication-failure",
+      "matches": [
+        {"timestamp": "2026-07-25T11:00:00Z", "message": "Failed password for root from 203.0.113.50 port 54321 ssh2", "service": "sshd"},
+        {"timestamp": "2026-07-25T11:00:01Z", "message": "Failed password for admin from 203.0.113.50 port 54322 ssh2", "service": "sshd"},
+        {"timestamp": "2026-07-25T10:59:59Z", "message": "Failed password for root from 203.0.113.50 port 54320 ssh2", "service": "sshd"},
+        {"timestamp": "2026-07-25T11:00:02Z", "message": "Failed password for admin from 203.0.113.50 port 54323 ssh2", "service": "sshd"},
+        {"timestamp": "2026-07-25T10:00:00Z", "message": "Connection from 203.0.113.50: first attempt", "service": "sshd"},
+        {"timestamp": "2026-07-25T11:00:00Z", "message": "ALERT: 1500 failed attempts from 203.0.113.50 in last hour", "service": "fail2ban"}
+      ]
+    },
+    "inspect_port": {
+      "port": 22,
+      "inUse": true,
+      "processName": "sshd",
+      "pid": 789,
+      "protocol": "tcp",
+      "status": "LISTEN",
+      "since": "2026-07-20T00:00:00Z"
+    },
+    "simulate_command": {
+      "command": "iptables -A INPUT -s 203.0.113.50 -j DROP",
+      "exitCode": 0,
+      "stdout": "Rule added. Traffic from 203.0.113.50 will be blocked.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "search_logs", "args": {"pattern": "authentication-failure"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_port", "args": {"port": 22}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: A brute-force SSH attack is in progress from IP 203.0.113.50. There have been 1500 failed attempts in the last hour targeting root and admin accounts. SSH is exposed on port 22. Recommendation: block the attacking IP, consider changing SSH to a non-default port, and enable fail2ban.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+virtualenv/
+
+# Testing and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+coverage/
+
+# Type checking
+.mypy_cache/
+.pytype/
+.types/
+
+# Linting and formatting
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project-specific generated artifacts
+reports/traces/
+reports/smoke/
+reports/live/
+
+# Pre-commit
+.pre-commit-config.local.yaml

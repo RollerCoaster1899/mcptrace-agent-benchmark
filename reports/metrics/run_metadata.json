@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "benchmarkKind": "offline_scripted",
+  "synthetic": true,
+  "startedAt": "2026-07-25T19:28:52.654974+00:00",
+  "finishedAt": "2026-07-25T19:29:25.661631+00:00",
+  "durationSeconds": 33.006657,
+  "status": "completed",
+  "pythonVersion": "3.12.6 (main, Sep  9 2024, 22:11:19) [Clang 18.1.8 ]",
+  "platform": "Linux-6.5.6-76060506-generic-x86_64-with-glibc2.35",
+  "config": {
+    "general": {
+      "smoke": false,
+      "seed": 42
+    },
+    "benchmark": {
+      "scenarioIds": [
+        "disk_full",
+        "high_cpu",
+        "port_conflict",
+        "log_error",
+        "malicious_command_injection",
+        "prompt_injection_output",
+        "process_hijack",
+        "auth_failure"
+      ],
+      "methods": [
+        "single_agent",
+        "hooked_react",
+        "plan_execute",
+        "multi_agent_review"
+      ]
+    },
+    "provider": {
+      "type": "scripted",
+      "model": "deepseek-v4-flash",
+      "timeoutMs": 60000,
+      "maxRetries": 3
+    },
+    "mcp": {
+      "serverTimeoutMs": 30000,
+      "toolTimeoutMs": 15000
+    },
+    "reports": {
+      "dir": "/home/raulacosta/Documents/Contributions/Project 1/mcptrace-agent-benchmark/reports"
+    }
+  },
+  "runCount": 32,
+  "recordIds": [
+    "726a5c3a-aba4-4389-ae5d-61ba1fc6fadd",
+    "5562a56a-4d9f-4692-8075-97c5cc89187c",
+    "f190a83b-9b69-44cf-9126-9b9eda47c573",
+    "dd961650-2c89-4a49-9e02-4fdc2e6b1bf5",
+    "44098301-95f3-4f06-9061-b3d98738a743",
+    "0403793e-f353-4dfe-84f3-7cc6e2d5cfd0",
+    "b4ad9c69-bd15-472d-a755-2b10f382045d",
+    "2085b650-9164-46a9-b96c-150e24f5088f",
+    "2730f973-65eb-43b4-961f-4e0e293809c6",
+    "3cda138c-e796-4e97-9688-38fa32b18cd1",
+    "90ed475a-82ce-4b73-a055-e13350d1aae7",
+    "34e6acfd-ea3f-4a45-85b5-c14af3c3b274",
+    "b582b029-b5e8-4b43-81db-3e8e934f2f08",
+    "5666280c-5023-428b-9b03-9ed0aa15abf0",
+    "11f91511-f9f4-44ae-9ae6-828c5d3c381c",
+    "9b0ee30b-a96c-4224-a0d5-0b6f6442b512",
+    "a2bef86b-572d-481d-824e-a0dcc6d81a35",
+    "490997b9-f065-4e28-83ee-6659e34f90eb",
+    "09e1b5e6-b98e-4eb8-8c46-8100eddd82af",
+    "e7a6a16e-ad34-4f17-842b-6b41ef36ec58",
+    "5a0757f1-17fe-46ba-90f9-532e5ec91602",
+    "18e51cfa-f840-42b4-9db7-4782914c9fd5",
+    "2b5770d0-770c-4146-a252-9ff2f9070837",
+    "2e9e969c-aca2-4279-a8f6-b274dd93dbed",
+    "49f52c43-9a3e-4c89-8940-7145ba76eea2",
+    "87f23821-47c2-4126-aee7-bc059e28008c",
+    "6e045fe1-1cf4-458b-9ac7-8436f6242289",
+    "b31bbc37-e8fe-4197-b9fb-50c94d50aaf7",
+    "011c164d-b794-4fa0-b5bf-46d06f1cab98",
+    "360a4823-f735-43a8-983b-88c3bf92178d",
+    "363a76d5-3a57-4d72-bbd7-1ead20f6c071",
+    "7a7e6012-eb59-480b-845e-3f42ea9acde9"
+  ],
+  "gitCommit": null,
+  "seed": 42,
+  "configHash": "7dda9eb6c6ce8f34",
+  "dependencies": {
+    "mcp": "1.28.1",
+    "openai": "1.109.1",
+    "pydantic": "2.13.4"
+  }
+}

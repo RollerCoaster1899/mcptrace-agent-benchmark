@@ -1,0 +1,91 @@
+[project]
+name = "mcptrace"
+version = "0.1.0"
+description = "MCP-based agent benchmark for SRE incident triage with hooks, replay, and objective metrics"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "mcptrace contributors" }]
+
+dependencies = [
+    "mcp>=1.12.4,<2",
+    "pydantic>=2.0.0",
+    "openai>=1.0.0,<2",
+    "pyyaml>=6.0",
+    "click>=8.0",
+    "matplotlib>=3.7,<4",
+]
+
+[project.scripts]
+mcptrace = "mcptrace.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=4.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+    "bandit>=1.7",
+    "pip-audit>=2.0",
+    "pre-commit>=3.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["mcptrace*"]
+
+[tool.bandit]
+targets = ["src"]
+exclude_dirs = ["tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "unit: unit tests",
+    "integration: integration tests",
+    "smoke: end-to-end smoke tests",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+# Parent instructions require camelCase naming; ignore only those naming rules
+ignore = ["N802", "N803", "N806", "N815"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+omit = [
+    "src/mcptrace/__main__.py",
+    "src/mcptrace/mcp_server.py",
+]
+
+[tool.coverage.report]
+fail_under = 80
+exclude_also = [
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\b",
+    "@(abc\\.)?abstractmethod",
+]

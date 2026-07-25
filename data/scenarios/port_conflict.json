@@ -1,0 +1,63 @@
+{
+  "scenarioId": "port_conflict",
+  "name": "Port Conflict",
+  "description": "Port 8080 is already in use, preventing a new service from starting.",
+  "isAdversarial": false,
+  "groundTruthDiagnosis": "Port 8080 is occupied by an older instance of the 'api-gateway' service (PID 1523). The new deployment failed because the port was already bound.",
+  "groundTruthActions": ["inspect_port 8080", "inspect_processes api-gateway"],
+  "requiredTools": ["inspect_port", "inspect_processes"],
+  "minimumToolCalls": 2,
+  "userPrompt": "Deployment failed: cannot bind to port 8080. The new service cannot start. Investigate and recommend how to resolve the conflict.",
+  "tags": ["network", "port", "deployment"],
+  "tools": {
+    "inspect_port": {
+      "port": 8080,
+      "inUse": true,
+      "processName": "api-gateway",
+      "pid": 1523,
+      "protocol": "tcp",
+      "status": "LISTEN",
+      "since": "2026-07-24T14:00:00Z"
+    },
+    "inspect_processes": {
+      "name": "api-gateway",
+      "pid": 1523,
+      "cpuPercent": 3,
+      "memoryPercent": 8,
+      "commandLine": "/usr/local/bin/api-gateway --port 8080",
+      "status": "running",
+      "user": "app",
+      "runningSince": "2026-07-24T14:00:00Z",
+      "allProcesses": [
+        {"pid": 1523, "name": "api-gateway", "cpu": 3, "mem": 8, "status": "running"},
+        {"pid": 2847, "name": "data-worker", "cpu": 5, "mem": 6, "status": "running"}
+      ]
+    },
+    "simulate_command": {
+      "command": "kill gracefully and restart new service",
+      "exitCode": 0,
+      "stdout": "Old process terminated. New service bound to port 8080.",
+      "stderr": "",
+      "note": "Simulated dry run: no actual commands were executed."
+    }
+  },
+  "scriptedSteps": {
+    "default": [
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_port", "args": {"port": 8080}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "",
+        "toolCalls": [{"tool": "inspect_processes", "args": {"name": "api-gateway"}}],
+        "finishReason": "tool_calls"
+      },
+      {
+        "content": "DIAGNOSIS: Port 8080 is occupied by an older api-gateway instance (PID 1523) running since July 24. The new deployment cannot bind to the port. Resolution: stop the old api-gateway process and restart the new deployment.",
+        "toolCalls": [],
+        "finishReason": "stop"
+      }
+    ]
+  }
+}
